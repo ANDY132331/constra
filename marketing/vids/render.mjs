@@ -17,6 +17,7 @@ await p.route("https://vid.local/**", (r) => {
   if (n.startsWith("/three/")) return r.fulfill(file(`${ROOT}/node_modules/three/${n.slice(7)}`, "text/javascript"));
   if (n.startsWith("/cine/")) return r.fulfill(file(`${HERE}/cine/${n.slice(6)}`, "text/javascript"));
   if (n.startsWith("/gta/")) return r.fulfill(file(`${HERE}/gta/${n.slice(5)}`, "text/javascript"));
+  if (n.startsWith("/phonead/")) return r.fulfill(file(`${HERE}/phonead/${n.slice(9)}`, "text/javascript"));
   if (n === "/stickkit.js") return r.fulfill(file(`${HERE}/stickkit.js`, "text/javascript"));
   if (n === "/stick.js") return r.fulfill(file(`${HERE}/stick.js`, "text/javascript"));
   if (n === "/sitebg.js") return r.fulfill(file(`${HERE}/sitebg.js`, "text/javascript"));

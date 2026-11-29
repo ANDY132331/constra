@@ -1,0 +1,9 @@
+[
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+4%", "gap": 0.5, "text": "You did the work." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.3, "text": "Now you're chasing the money." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.6, "text": "Make the invoice in Constra, right from the job." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.3, "text": "A clean PDF with your logo, sent before you leave the driveway." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.3, "text": "And see what's paid, and what's overdue, at a glance." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+0%", "gap": 0.6, "text": "Constra. Free while we launch.", "say": "Constra. Free, while we launch." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+0%", "gap": 0.2, "text": "getconstra.com", "say": "get Constra dot com." }
+]

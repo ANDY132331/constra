@@ -1,0 +1,8 @@
+[
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.5, "text": "Is your crew actually on site?" },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.4, "text": "With Constra, every clock-in comes with GPS and a live photo." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.3, "text": "Somebody leaves the job while they're on the clock? You get an alert." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.3, "text": "And you can see who's on site, right now." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+0%", "gap": 0.6, "text": "Constra. Free while we launch.", "say": "Constra. Free, while we launch." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+0%", "gap": 0.2, "text": "getconstra.com", "say": "get Constra dot com." }
+]

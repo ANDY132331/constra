@@ -1,0 +1,8 @@
+[
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.5, "text": "Three jobs today. Two apprentices. One notebook." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.6, "text": "Put your crew on the right job the night before, and send them the plan." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.3, "text": "They clock in with GPS and a photo, and the hours add up on their own." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+6%", "gap": 0.3, "text": "Daily report and safety log, done from the truck." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+0%", "gap": 0.6, "text": "Constra, for electrical contractors. Free while we launch.", "say": "Constra, for electrical contractors. Free, while we launch." },
+  { "who": "VO", "voice": "en-US-AndrewMultilingualNeural", "rate": "+0%", "gap": 0.2, "text": "getconstra.com", "say": "get Constra dot com." }
+]

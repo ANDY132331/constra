@@ -1,0 +1,12 @@
+[
+  { "who": "Mac", "voice": "en-US-AndrewMultilingualNeural", "rate": "+2%", "gap": 0.6, "text": "Alright, payroll. Who worked Tuesday?" },
+  { "who": "Dev", "voice": "en-US-BrianMultilingualNeural", "rate": "+8%", "gap": 0.3, "text": "Me! Ten hours. Maybe twelve." },
+  { "who": "Mac", "voice": "en-US-AndrewMultilingualNeural", "rate": "+2%", "gap": 0.4, "text": "You said that about Sunday. We were closed Sunday." },
+  { "who": "Jess", "voice": "en-US-AvaMultilingualNeural", "rate": "+6%", "gap": 0.5, "text": "Or, we just use Constra." },
+  { "who": "VO", "voice": "en-US-GuyNeural", "rate": "+4%", "gap": 0.5, "text": "Your crew clocks in on their phone, with GPS and a photo." },
+  { "who": "VO", "voice": "en-US-GuyNeural", "rate": "+4%", "gap": 0.3, "text": "The hours add themselves up, overtime included." },
+  { "who": "Mac", "voice": "en-US-AndrewMultilingualNeural", "rate": "+0%", "gap": 0.5, "text": "So no more guessing?" },
+  { "who": "Dev", "voice": "en-US-BrianMultilingualNeural", "rate": "+4%", "gap": 0.3, "text": "No more guessing." },
+  { "who": "VO", "voice": "en-US-GuyNeural", "rate": "+0%", "gap": 0.6, "text": "Constra. Free while we launch.", "say": "Constra. Free, while we launch." },
+  { "who": "VO", "voice": "en-US-GuyNeural", "rate": "+0%", "gap": 0.2, "text": "getconstra.com", "say": "get Constra dot com." }
+]
