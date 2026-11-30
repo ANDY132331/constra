@@ -1,0 +1,60 @@
+[
+  {
+    "who": "Jess",
+    "voice": "en-US-AvaMultilingualNeural",
+    "rate": "+4%",
+    "gap": 0.6,
+    "text": "Dev. You clocked out at two in the morning."
+  },
+  {
+    "who": "Dev",
+    "voice": "en-US-BrianMultilingualNeural",
+    "rate": "+6%",
+    "gap": 0.3,
+    "text": "Yeah. I was, uh... very dedicated."
+  },
+  {
+    "who": "Mac",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+2%",
+    "gap": 0.4,
+    "text": "You were at your cousin's wedding."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-GuyNeural",
+    "rate": "+4%",
+    "gap": 0.5,
+    "text": "With Constra, anyone still clocked in late gets a reminder."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-GuyNeural",
+    "rate": "+4%",
+    "gap": 0.3,
+    "text": "And the boss can fix the time and approve it, in one tap."
+  },
+  {
+    "who": "Dev",
+    "voice": "en-US-BrianMultilingualNeural",
+    "rate": "+4%",
+    "gap": 0.5,
+    "text": "Great wedding, though."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-GuyNeural",
+    "rate": "+0%",
+    "gap": 0.6,
+    "text": "Constra. Free while we launch.",
+    "say": "Constra. Free, while we launch."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-GuyNeural",
+    "rate": "+0%",
+    "gap": 0.2,
+    "text": "getconstra.com",
+    "say": "get Constra dot com."
+  }
+]

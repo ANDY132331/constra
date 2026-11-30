@@ -1,0 +1,46 @@
+[
+  {
+    "who": "VO",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+6%",
+    "gap": 0.5,
+    "text": "Six framers. Three sites. Who's where?"
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+6%",
+    "gap": 0.6,
+    "text": "Put everyone on a job the night before, and Constra sends them the plan."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+6%",
+    "gap": 0.3,
+    "text": "In the morning, you can see who's on site, and who isn't."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+6%",
+    "gap": 0.3,
+    "text": "Friday, the timesheets are already done. Overtime included."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+0%",
+    "gap": 0.6,
+    "text": "Constra, for framing crews. Free while we launch.",
+    "say": "Constra, for framing crews. Free, while we launch."
+  },
+  {
+    "who": "VO",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "rate": "+0%",
+    "gap": 0.2,
+    "text": "getconstra.com",
+    "say": "get Constra dot com."
+  }
+]
