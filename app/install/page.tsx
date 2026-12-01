@@ -47,7 +47,7 @@ export default function InstallPage() {
 
         <section aria-labelledby="iphone" className="mt-4 rounded-2xl border border-white/10 bg-[#111] p-5">
           <h2 id="iphone" className="text-[22px] font-bold">iPhone and iPad</h2>
-          <p className="mt-1 text-[14px] text-white/70">Not in the App Store yet. Add it to your home screen instead. It takes about 20 seconds.</p>
+          <p className="mt-1 text-[14px] text-white/70">The App Store app is coming by New Year's. Until then, add it to your home screen. It takes about 20 seconds.</p>
           <ol className="mt-5 space-y-4">
             {IPHONE_STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-4">

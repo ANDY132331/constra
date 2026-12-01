@@ -72,7 +72,7 @@ const FAQ: [string, string][] = [
   ["Do my workers each need to sign up?", "They join your company with an invite code from Settings. It takes about a minute and they only see what their role allows."],
   ["What happens when there's no signal on site?", "Clock-ins and updates are saved on the phone and sync automatically when the connection comes back."],
   ["Can someone clock in from home?", "Every punch records GPS and a photo. If it's outside the geofence you set for that project, it's flagged so you can review it before payroll."],
-  ["Does it work on iPhone and Android?", "Yes. On Android, get it from Google Play. On iPhone, add it to your home screen from Safari (getconstra.com/install shows how). It also runs in the browser on any computer."],
+  ["Does it work on iPhone and Android?", "Yes. The Android app is out now on Google Play. The iPhone app is coming to the App Store by New Year's; until then, add Constra to your home screen from Safari (getconstra.com/install shows how). It also runs in the browser on any computer."],
   ["Does it track my crew all day?", "No. It checks location at clock-in and clock-out, and every few minutes while someone is clocked in with the app open, only to notice when they leave or return to the job site. It saves the time and distance, not a trail of where they went, and stops at clock-out."],
   ["How do hours get into payroll?", "Export hours as a CSV, a Gusto-ready CSV, a QuickBooks Desktop file or a summary to enter in QuickBooks Online, with overtime split out where you've turned it on."],
   ["What does it cost?", "Constra is free during launch, with every feature included and no credit card required."],
@@ -422,7 +422,7 @@ export default function LandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       <a href="#main" className="mp-skip">Skip to content</a>
 
-      <div className="mp-bar">Now on Google Play · Free while we launch<span className="mp-bar-x"> · Works with no signal</span></div>
+      <div className="mp-bar">Out now on Android · iPhone app coming by New Year&apos;s<span className="mp-bar-x"> · Free while we launch</span></div>
 
       <div className="mp-head" role="banner">
         <div className="mp-head-in">
