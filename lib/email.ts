@@ -7,7 +7,8 @@ function getResend() {
 }
 
 const _from = process.env.EMAIL_FROM;
-export const FROM = (!_from || _from.includes("getconstra.com")) ? "Constra <notifications@getconstra.com>" : _from;
+// A no-reply sender: no email's wording should invite a reply. Point people to a real contact instead.
+export const FROM = (!_from || _from.includes("getconstra.com")) ? "Constra <no-reply@getconstra.com>" : _from;
 const _appUrl = process.env.NEXT_PUBLIC_APP_URL;
 // www.getconstra.com has no TLS certificate, so links there show a browser security warning.
 export const APP_URL = (!_appUrl || _appUrl.includes("localhost"))
@@ -266,7 +267,7 @@ export function welcomeEmail({
 
       <a class="cta" href="${APP_URL}/dashboard">Go to your dashboard →</a>
 
-      <p style="color:#aaa;font-size:12px;margin-top:24px">Questions? Reply to this email — we read every one.</p>
+      <p style="color:#aaa;font-size:12px;margin-top:24px">Questions? Email <a href="mailto:support@getconstra.com">support@getconstra.com</a>. We read every one.</p>
     `,
   });
 }

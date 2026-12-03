@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
           ${valid ? detailRow("Valid until", esc(valid), "font-weight:700;color:#111", true) : ""}
         </table>
         ${nt ? `<div class="quote">${nt}</div>` : ""}
-        <p style="color:#888;font-size:12px">To go ahead or ask a question, just reply to this email.</p>
+        <p style="color:#888;font-size:12px">To go ahead or ask a question, please contact ${esc(companyName)} directly. This email address doesn't accept replies.</p>
       `,
     });
   } else {
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
               ${due ? detailRow("Due date", esc(due), "font-weight:700;color:#111", true) : ""}
             </table>
             ${nt ? `<div class="quote">${nt}</div>` : ""}
-            <p style="color:#888;font-size:12px">If you have any questions about this invoice, just reply to this email.</p>
+            <p style="color:#888;font-size:12px">If you have any questions about this invoice, please contact ${esc(companyName)} directly. This email address doesn't accept replies.</p>
             <a class="cta" href="${payLink}">${payLabel} →</a>
           `,
         });

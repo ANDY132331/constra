@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
           <p>You've successfully joined <strong>${esc(company.name)}</strong> on Constra.</p>
           <p>You can now clock in, view your tasks, and stay connected with your crew — all from your phone or desktop.</p>
           <a class="cta" href="${APP_URL}/dashboard">Go to your dashboard →</a>
-          <p style="color:#aaa;font-size:12px;margin-top:24px">Questions? Contact your company admin or reply to this email.</p>
+          <p style="color:#aaa;font-size:12px;margin-top:24px">Questions? Contact your company admin, or email <a href="mailto:support@getconstra.com">support@getconstra.com</a>.</p>
         `,
       }),
     }).then((r) => {
