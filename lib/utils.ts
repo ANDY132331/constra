@@ -33,7 +33,7 @@ export function cn(...inputs: ClassValue[]) {
  * can't be reached by the light-theme class remaps, so they go through this instead.
  */
 export function ink(color: string | undefined | null): string | undefined {
-  return color ? `color-mix(in oklab, ${color} var(--ink-mix, 65%), var(--ink-base, #fff))` : undefined;
+  return color ? `color-mix(in oklab, ${color} var(--ink-mix, 58%), var(--ink-base, #fff))` : undefined;
 }
 
 /** Readable text colour for a label sitting on a solid `#rrggbb` fill: near-black on light fills (hi-vis yellow), white on dark ones. */
