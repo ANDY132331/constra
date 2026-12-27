@@ -10,6 +10,7 @@ const PROBES = [
   { migration: "015", what: "time_off_requests, crew_assignments", path: "crew_assignments?select=id&limit=0" },
   { migration: "015", what: "clock_entries.reminder_sent_at, companies.payroll_email", path: "clock_entries?select=reminder_sent_at&limit=0" },
   { migration: "015", what: "profiles.certifications", path: "profiles?select=certifications&limit=0" },
+  { migration: "022", what: "companies.address, companies.business_number", path: "companies?select=address,business_number&limit=0" },
 ];
 
 const env = Object.fromEntries(
