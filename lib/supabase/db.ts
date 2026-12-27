@@ -193,7 +193,8 @@ export function projectToDb(
     forecast: p.forecast ?? null,
     address: p.address,
     gps: p.gps ?? null,
-    geofence_radius: p.geofenceRadius ?? null,
+    // 500 m is the default everywhere it is read. Sending it before migration 011 gets the whole save refused
+    ...(p.geofenceRadius != null && p.geofenceRadius !== 500 ? { geofence_radius: p.geofenceRadius } : {}),
     color: p.color,
     manager_id: p.managerId || null,
     worker_ids: p.workerIds,
