@@ -20,6 +20,8 @@ export type QueuedOp = {
   eqId?: string;
   timestamp: number;
   attempts?: number;
+  /** Who made the change. Crews share phones, and only this person's login may send it. */
+  owner?: string;
 };
 
 export type NewOp = Pick<QueuedOp, "table" | "op" | "data" | "eqId">;
@@ -46,6 +48,15 @@ export function hasUnsentFile(op: NewOp): boolean {
 // ── Storage ───────────────────────────────────────────────────────────────────
 
 let memory: QueuedOp[] = [];
+let currentOwner: string | null = null;
+
+/** Tells the queue who is signed in, so changes are stamped with, and counted for, that person. */
+export function setQueueOwner(userId: string | null) {
+  currentOwner = userId;
+}
+
+/** A change left behind by someone else on a shared phone. It waits for them to sign back in. */
+const someoneElses = (op: QueuedOp, userId: string | null | undefined) => !!op.owner && !!userId && op.owner !== userId;
 let lastSeq = 0;
 let loading: Promise<void> | null = null;
 /** Queued this moment and not on disk yet, so a re-read mustn't mistake them for already sent. */
@@ -104,7 +115,7 @@ export function loadQueue(): Promise<void> {
 /** Resolves false when the change could not be stored — the caller must tell the user. */
 export async function enqueue(op: NewOp): Promise<boolean> {
   lastSeq = Math.max(Date.now() * 1000, lastSeq + 1);
-  const entry: QueuedOp = { ...op, id: crypto.randomUUID(), seq: lastSeq, timestamp: Date.now() };
+  const entry: QueuedOp = { ...op, id: crypto.randomUUID(), seq: lastSeq, timestamp: Date.now(), ...(currentOwner ? { owner: currentOwner } : {}) };
   memory.push(entry);
   saving.add(entry.id);
   // Ask the browser not to evict site data; on iPhone it can otherwise clear it after 7 idle days
@@ -122,7 +133,7 @@ export async function enqueue(op: NewOp): Promise<boolean> {
 }
 
 export function queueLength(): number {
-  return memory.length;
+  return memory.filter((op) => !someoneElses(op, currentOwner)).length;
 }
 
 // ── Capturing writes ──────────────────────────────────────────────────────────
@@ -198,7 +209,9 @@ async function send(client: SupabaseClient, entry: QueuedOp): Promise<Sent> {
     const { blob, mime } = dataUrlToBlob(file.value);
     const ext = mime.split("/")[1]?.split(/[+;]/)[0] ?? "bin";
     // Named after the queue entry so a retry finds the same file instead of uploading a copy
-    const path = `${entry.data?.company_id}/offline-${entry.id}.${ext}`;
+    // Clock-in selfies live in the worker's own folder: storage rules let them open it from there
+    const folder = entry.table === "clock_entries" && entry.data?.worker_id ? `${entry.data.company_id}/${entry.data.worker_id}` : `${entry.data?.company_id}`;
+    const path = `${folder}/offline-${entry.id}.${ext}`;
     const { error } = await client.storage.from(file.bucket).upload(path, blob, { contentType: mime, upsert: false });
     if (error && !/exists|duplicate/i.test(error.message)) {
       return isConnectionError(error.message) ? { wait: true } : { refused: error.message };
@@ -231,7 +244,10 @@ async function runFlush(client: SupabaseClient): Promise<FlushResult> {
     await deleteOp(id);
   };
 
-  for (const entry of [...memory]) {
+  // The session decides whose changes go: sent under another login they'd be refused and lost
+  const { data: { session } } = await client.auth.getSession();
+  const mine = memory.filter((op) => !someoneElses(op, session?.user.id));
+  for (const entry of mine) {
     let sent: Sent;
     try { sent = await send(client, entry); } catch { sent = { wait: true }; }
 

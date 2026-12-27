@@ -608,7 +608,7 @@ export default function ProjectsPage() {
                           <p className="text-[10px] text-white/25">/ {formatCurrencyCompact(project.budget, currency as never)}</p>
                         </>
                       ) : (
-                        <p className="text-[12px] font-semibold text-white/70">{formatCurrencyCompact(project.budget, currency as never)}</p>
+                        <p className="text-[12px] font-semibold text-white/70">{isForeman ? formatCurrencyCompact(project.budget, currency as never) : "—"}</p>
                       )}
                     </div>
                     <span className="text-[12px] text-white/45">
@@ -714,7 +714,7 @@ export default function ProjectsPage() {
                         <div className="text-center border-x border-white/[0.06]"><p className="text-[14px] font-bold text-white">{project.tasks.length}</p><p className="text-[10px] text-white/30">Total Tasks</p></div>
                         <div className="text-center"><p className="text-[14px] font-bold text-white">{project.workerIds.length}</p><p className="text-[10px] text-white/30">Workers</p></div>
                       </div>
-                      {!isAdmin ? (
+                      {!isForeman ? null : !isAdmin ? (
                         <div className="bg-white/[0.03] rounded-lg p-3 flex items-center justify-between">
                           <span className="text-[10px] font-bold uppercase tracking-wide text-white/25">Budget</span>
                           <span className="text-[13px] font-bold text-white">{formatCurrencyCompact(project.budget, currency as never)}</span>

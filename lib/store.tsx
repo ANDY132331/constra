@@ -14,7 +14,7 @@ import type {
 import type { Locale } from "./i18n/locales";
 import type { CurrencyCode } from "./currency";
 import { getClient as supabaseClient, SUPABASE_ENABLED } from "@/lib/supabase/client";
-import { enqueue, flushQueue, hasUnsentFile, loadQueue, queueLength, writeRecorder, type NewOp } from "@/lib/offline-queue";
+import { enqueue, flushQueue, hasUnsentFile, loadQueue, queueLength, setQueueOwner, writeRecorder, type NewOp } from "@/lib/offline-queue";
 import { toast } from "sonner";
 import { hoursBetween } from "./hours";
 import {
@@ -442,6 +442,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     stateRef.current = state;
+    if (state.authUserId) setQueueOwner(state.authUserId);
     companyIdRef.current = state.companyId ?? null;
   }, [state]);
 
@@ -925,6 +926,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               setState((s) => ({ ...s, isLoading: false }));
               return;
             }
+            // Someone else used this phone last and their session ran out: don't show their data
+            const lastUser = stateRef.current.authUserId;
+            if (lastUser && lastUser !== user.id) setState({ ...defaultState(), isLoading: true });
+            setQueueOwner(user.id);
             const { data: profile } = await supabase
               .from("profiles").select("company_id").eq("id", user.id).single();
             if (!profile) {
