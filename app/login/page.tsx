@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import { getClient, SUPABASE_ENABLED } from "@/lib/supabase/client";
 import { useStore } from "@/lib/store";
+import { VerifyEmail } from "@/components/verify-email";
 
 const inp = "w-full bg-white/[0.04] border border-white/[0.08] focus:border-amber-500/40 rounded-lg px-3.5 py-3 text-[13px] text-white placeholder:text-white/20 outline-none transition-colors";
 const lbl = "text-[11px] font-bold text-white/35 uppercase tracking-wide block mb-1.5";
@@ -160,6 +161,9 @@ function LoginForm() {
   );
   const [loading, setLoading] = useState(false);
 
+  // Waiting for the emailed code, after joining or after signing in before confirming
+  const [verify, setVerify] = useState<null | { from: "login" | "join"; error: string }>(null);
+
   const isLocked = lockedUntil !== null && Date.now() < lockedUntil;
 
   async function handleSignIn() {
@@ -177,6 +181,12 @@ function LoginForm() {
     try {
       const supabase = getClient();
       const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (err?.code === "email_not_confirmed") {
+        const problem = await sendLoginCode();
+        setLoading(false);
+        setVerify({ from: "login", error: problem ?? "" });
+        return;
+      }
       if (err) {
         setLoading(false);
         failCount.current += 1;
@@ -195,6 +205,17 @@ function LoginForm() {
       setError("Network error — check your connection and try again.");
     }
   }
+
+  /** Each returns an error message, or null when a code was emailed. */
+  async function postForCode(url: string, body: Record<string, string>): Promise<string | null> {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    return res.status === 429 ? "Too many tries. Wait a while, then try again." : data.error ?? "Something went wrong. Please try again.";
+  }
+  const sendLoginCode = () => postForCode("/api/auth/signup-code", { email: email.trim().toLowerCase(), password });
+  const joinDetails = { kind: "join", inviteCode: joinCode, firstName: joinFirstName, lastName: joinLastName };
+  const sendJoinCode = () => postForCode("/api/join", { ...joinDetails, email: joinEmail.trim().toLowerCase(), password: joinPassword });
 
   async function handleForgotPassword() {
     if (!email) { setError("Enter your email address first."); return; }
@@ -230,28 +251,10 @@ function LoginForm() {
     }
 
     try {
-      const res = await fetch("/api/join", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          inviteCode: joinCode,
-          email: joinEmail.trim().toLowerCase(),
-          password: joinPassword,
-          firstName: joinFirstName,
-          lastName: joinLastName,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) { setLoading(false); setError(data.error ?? "Join failed."); return; }
-
-      const supabase = getClient();
-      const { error: signInErr } = await supabase.auth.signInWithPassword({
-        email: joinEmail.trim().toLowerCase(),
-        password: joinPassword,
-      });
+      const problem = await sendJoinCode();
       setLoading(false);
-      if (signInErr) { setError(signInErr.message); return; }
-      window.location.href = "/dashboard";
+      if (problem) { setError(problem); return; }
+      setVerify({ from: "join", error: "" });
     } catch {
       setLoading(false);
       setError("Network error — check your connection and try again.");
@@ -316,7 +319,16 @@ function LoginForm() {
           <div className="bg-[#111111] border border-white/[0.07] rounded-2xl p-7">
 
             {/* ── Forgot-password success: full card ── */}
-            {forgotSent ? (
+            {verify ? (
+              <VerifyEmail
+                email={verify.from === "join" ? joinEmail : email}
+                password={verify.from === "join" ? joinPassword : password}
+                details={verify.from === "join" ? joinDetails : undefined}
+                initialError={verify.error}
+                resend={verify.from === "join" ? sendJoinCode : sendLoginCode}
+                onBack={() => { setVerify(null); setError(""); }}
+              />
+            ) : forgotSent ? (
               <InboxCard email={email} onBack={() => { setForgotSent(false); setError(""); }} />
             ) : (
               <>

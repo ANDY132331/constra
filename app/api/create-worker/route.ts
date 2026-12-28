@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { rateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { sendEmail, emailShell, APP_URL } from "@/lib/email";
+import { adminClient, alreadyExists, findUnconfirmed } from "@/lib/signup";
 import { clientIp } from "@/lib/security";
 
 function esc(s: string) {
@@ -61,18 +62,28 @@ export async function POST(request: NextRequest) {
   const authEmail = workerEmail ?? `worker-${crypto.randomUUID()}@placeholder.getconstra.com`;
 
   // 1. Create the auth user
-  const { data: authData, error: authErr } = await service.auth.admin.createUser({
+  const created = await service.auth.admin.createUser({
     email: authEmail,
     password: tempPassword,
     email_confirm: true,
     user_metadata: { company_id: companyId },
   });
 
-  if (authErr || !authData.user) {
-    return NextResponse.json({ error: authErr?.message ?? "Failed to create user" }, { status: 400 });
+  let newUserId = created.data.user?.id ?? null;
+  if (!newUserId && alreadyExists(created.error)) {
+    // They began signing up themselves and never confirmed the email: use that login. Its password is
+    // replaced, so only whoever opens the email below can get in.
+    const admin = adminClient();
+    const pendingId = await findUnconfirmed(admin, authEmail.toLowerCase(), tempPassword);
+    if (pendingId) {
+      const { error } = await admin.auth.admin.updateUserById(pendingId, { password: tempPassword, email_confirm: true, app_metadata: { pending_signup: null }, user_metadata: { company_id: companyId } });
+      if (!error) newUserId = pendingId;
+    }
+  }
+  if (!newUserId) {
+    return NextResponse.json({ error: created.error?.message ?? "Failed to create user" }, { status: 400 });
   }
 
-  const newUserId = authData.user.id;
   const trimmedName = name.trim();
   const initials = trimmedName.split(" ").map((p: string) => p[0]).join("").slice(0, 2).toUpperCase();
 

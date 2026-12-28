@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getClient, SUPABASE_ENABLED } from "@/lib/supabase/client";
 import { useStore } from "@/lib/store";
+import { VerifyEmail } from "@/components/verify-email";
 import type { CurrencyCode } from "@/lib/currency";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -152,6 +153,21 @@ export default function OnboardingPage() {
     router.push("/dashboard");
   }
 
+  // Waiting for the code we emailed
+  const [verifying, setVerifying] = useState(false);
+
+  /** Returns an error message, or null when a code was emailed. */
+  async function postForCode(url: string, body: Record<string, string>): Promise<string | null> {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    return res.status === 429 ? "Too many tries. Wait a while, then try again." : data.error ?? "Something went wrong. Please try again.";
+  }
+  const createDetails = { kind: "create", firstName, lastName, companyName: company, currency: selectedCountry?.currency ?? "USD", language: "en", industry };
+  const joinDetails = { kind: "join", inviteCode: inviteCode.trim().toUpperCase(), firstName: joinFirstName, lastName: joinLastName };
+  const sendCreateCode = () => postForCode("/api/create-company", { ...createDetails, email: email.trim().toLowerCase(), password });
+  const sendJoinCode = () => postForCode("/api/join", { ...joinDetails, email: joinEmail.trim().toLowerCase(), password: joinPassword });
+
   async function handleCreate() {
     if (!firstName || !email || !password) {
       setError("First name, email, and password are required.");
@@ -166,35 +182,10 @@ export default function OnboardingPage() {
     }
 
     try {
-      const res = await fetch("/api/create-company", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          password,
-          firstName,
-          lastName,
-          companyName: company,
-          currency: selectedCountry?.currency ?? "USD",
-          language: "en",
-          industry,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setLoading(false);
-        setError(data.error ?? "Failed to create account.");
-        return;
-      }
-
-      // Sign in immediately after account creation
-      const supabase = getClient();
-      const { error: signInErr } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      const problem = await sendCreateCode();
       setLoading(false);
-      if (signInErr) { setError(signInErr.message); return; }
-
-      window.location.href = "/dashboard";
+      if (problem) { setError(problem); return; }
+      setVerifying(true);
     } catch {
       setLoading(false);
       setError("Network error — check your connection and try again.");
@@ -217,34 +208,10 @@ export default function OnboardingPage() {
     }
 
     try {
-      const res = await fetch("/api/join", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          inviteCode: inviteCode.trim().toUpperCase(),
-          email: joinEmail.trim().toLowerCase(),
-          password: joinPassword,
-          firstName: joinFirstName,
-          lastName: joinLastName,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setLoading(false);
-        setError(data.error ?? "Failed to join workspace.");
-        return;
-      }
-
-      const supabase = getClient();
-      const { error: signInErr } = await supabase.auth.signInWithPassword({
-        email: joinEmail.trim().toLowerCase(),
-        password: joinPassword,
-      });
+      const problem = await sendJoinCode();
       setLoading(false);
-      if (signInErr) { setError(signInErr.message); return; }
-
-      window.location.href = "/dashboard";
+      if (problem) { setError(problem); return; }
+      setVerifying(true);
     } catch {
       setLoading(false);
       setError("Network error — check your connection and try again.");
@@ -259,6 +226,21 @@ export default function OnboardingPage() {
       {step > n ? <Check size={11} /> : n}
     </span>
   );
+
+  if (verifying) {
+    const joining = mode === "join";
+    return (
+      <Shell>
+        <VerifyEmail
+          email={joining ? joinEmail : email}
+          password={joining ? joinPassword : password}
+          details={joining ? joinDetails : createDetails}
+          resend={joining ? sendJoinCode : sendCreateCode}
+          onBack={() => { setVerifying(false); setError(""); }}
+        />
+      </Shell>
+    );
+  }
 
   // ── Choose mode ──────────────────────────────────────────────────────────────
   if (mode === "choose") {

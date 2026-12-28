@@ -223,7 +223,13 @@ async function userContext(supabase: Supa, userId: string, page: string): Promis
     ]);
     if (company.data?.name) lines.push(`Company: ${company.data.name}`);
 
-    const allProjects = projects.data ?? [];
+    let allProjects = projects.data ?? [];
+    if (allProjects.length === 0) {
+      // Workers aren't sent full project rows (they hold the budget)
+      const { data } = await supabase.from("project_list").select("id, name, status, end_date, worker_ids, manager_id")
+        .eq("company_id", me.company_id).neq("status", "completed").limit(40);
+      allProjects = data ?? [];
+    }
     const mine = isAdmin ? allProjects
       : allProjects.filter((p) => p.manager_id === userId || (p.worker_ids ?? []).includes(userId));
     const projectName = new Map(allProjects.map((p) => [p.id, p.name]));

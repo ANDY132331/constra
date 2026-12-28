@@ -149,6 +149,13 @@ export function dbToTask(row: DbTask): Task {
   };
 }
 
+/** A row of the project_list view: a project without its budget figures. */
+export type DbProjectListRow = Omit<DbProject, "budget" | "spent" | "committed" | "forecast">;
+
+export function listRowToProject(row: DbProjectListRow, tasks: DbTask[] = []): Project {
+  return { ...dbToProject({ ...row, budget: 0, spent: 0 }, tasks), moneyHidden: true };
+}
+
 export function dbToProject(row: DbProject, tasks: DbTask[] = []): Project {
   return {
     id: row.id,
@@ -177,7 +184,7 @@ export function dbToProject(row: DbProject, tasks: DbTask[] = []): Project {
 export function projectToDb(
   p: Omit<Project, "tasks">,
   companyId: string,
-): Omit<DbProject, "created_at"> {
+): Omit<DbProject, "created_at" | "budget" | "spent"> & Partial<Pick<DbProject, "budget" | "spent">> {
   return {
     id: p.id,
     company_id: companyId,
@@ -187,10 +194,8 @@ export function projectToDb(
     start_date: p.startDate.toISOString(),
     end_date: p.endDate.toISOString(),
     progress: p.progress,
-    budget: p.budget,
-    spent: p.spent,
-    committed: p.committed ?? null,
-    forecast: p.forecast ?? null,
+    // Never overwrite figures this device was never given
+    ...(p.moneyHidden ? {} : { budget: p.budget, spent: p.spent, committed: p.committed ?? null, forecast: p.forecast ?? null }),
     address: p.address,
     gps: p.gps ?? null,
     // 500 m is the default everywhere it is read. Sending it before migration 011 gets the whole save refused

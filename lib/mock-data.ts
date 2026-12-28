@@ -105,6 +105,7 @@ export type Project = {
   tasks: Task[];
   pendingApproval?: boolean;
   createdBy?: string;
+  moneyHidden?: boolean; // the budget figures weren't sent to this person, so 0 means "unknown"
 };
 
 export type ClockEntry = {

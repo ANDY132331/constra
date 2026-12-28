@@ -42,6 +42,7 @@ import {
   dbToDailyReport, dailyReportToDb,
   dbToChangeOrder, changeOrderToDb,
   dbToBlueprintPin, blueprintPinToDb,
+  listRowToProject, type DbProjectListRow,
   dbToBudgetLine, budgetLineToDb,
   dbToInsurancePolicy, insurancePolicyToDb,
   dbToScheduleEvent, scheduleEventToDb,
@@ -534,6 +535,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!SUPABASE_ENABLED) return;
 
     const supabase = getClient();
+    // Set while this person reads project_list. Live updates only follow the full rows, so theirs are fetched.
+    let listOnlyCompany: string | null = null;
+
+    async function refreshProjectList() {
+      if (!listOnlyCompany || document.hidden || !navigator.onLine || savingCountRef.current > 0) return;
+      const { data, error } = await supabase.from("project_list").select("*").eq("company_id", listOnlyCompany);
+      if (error || !data) return;
+      const rows = data as DbProjectListRow[];
+      const known = new Map(stateRef.current.projects.map((p) => [p.id, p]));
+      // A project this device hasn't seen may already have tasks, so load everything
+      if (rows.some((r) => !known.has(r.id))) { scheduleResync(); return; }
+      setState((s) => {
+        const tasksOf = new Map(s.projects.map((p) => [p.id, p.tasks]));
+        return { ...s, projects: rows.map((r) => ({ ...listRowToProject(r), tasks: tasksOf.get(r.id) ?? [] })) };
+      });
+    }
+    const projectListTimer = setInterval(() => void refreshProjectList().catch(() => {}), 120_000);
 
     async function loadAllData(companyId: string, userId: string) {
       // Send anything waiting first, or this load would replace it on screen with the older server copy
@@ -542,7 +560,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const [
         { data: profilesData },
         { data: companiesData },
-        { data: projectsData },
+        { data: projectsData, error: projectsError },
         { data: tasksData },
         { data: clockData },
         { data: punchData },
@@ -567,6 +585,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         { data: timeOffData },
         { data: crewPlanData, error: crewPlanError },
         { data: crewDirData },
+        { data: projectListData, error: projectListError },
       ] = await Promise.all([
         supabase.from("profiles").select("*").eq("company_id", companyId),
         supabase.from("companies").select("*").eq("id", companyId).single(),
@@ -608,7 +627,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         // the view doesn't exist, the call errors, and the full rows above are all there is.
         // Migration 019 adds clocked_in to it; asking for that column before 019 would make the whole call fail
         supabase.from("crew_directory").select("*").eq("company_id", companyId),
+        // Projects without budget figures, for people who aren't sent the full rows (migration 023)
+        supabase.from("project_list").select("*").eq("company_id", companyId),
       ]);
+
+      // Only when the full read worked and came back empty: after a failed read, someone who does run
+      // jobs must not be shown every budget as zero
+      const useProjectList = !projectsError && !projectListError && (projectsData ?? []).length === 0;
+      listOnlyCompany = useProjectList ? companyId : null;
 
       // Full rows for everyone the caller may see in full; everybody else comes from the name-only list
       const fullRows = (profilesData ?? []) as DbProfile[];
@@ -669,7 +695,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             return w;
           });
         })(),
-        projects: (projectsData ?? []).map((p) => dbToProject(p, tasksByProject[p.id] ?? [])),
+        projects: useProjectList
+          ? ((projectListData ?? []) as DbProjectListRow[]).map((p) => listRowToProject(p, tasksByProject[p.id] ?? []))
+          : (projectsData ?? []).map((p) => dbToProject(p, tasksByProject[p.id] ?? [])),
         punchItems: (punchData ?? []).map(dbToPunchItem),
         safetyIncidents: (safetyData ?? []).map(dbToSafetyIncident),
         equipment: (equipData ?? []).map(dbToEquipment),
@@ -743,6 +771,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (p.eventType === "INSERT" || p.eventType === "UPDATE") {
             const task = dbToTask(p.new as DbTask);
             const pr = stateRef.current.projects.find(pr => pr.id === task.projectId);
+            if (!pr && listOnlyCompany) scheduleResync();
             setState((s) => ({ ...s, projects: s.projects.map(pr => pr.id === task.projectId ? { ...pr, tasks: [...pr.tasks.filter(t => t.id !== task.id), task] } : pr) }));
             if (p.eventType === "INSERT" && task.workerId === stateRef.current.authUserId && pr) {
               notifyTaskAssigned(task.name, pr.name, task.id);
@@ -930,8 +959,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             const lastUser = stateRef.current.authUserId;
             if (lastUser && lastUser !== user.id) setState({ ...defaultState(), isLoading: true });
             setQueueOwner(user.id);
-            const { data: profile } = await supabase
-              .from("profiles").select("company_id").eq("id", user.id).single();
+            const readProfile = () => supabase.from("profiles").select("company_id").eq("id", user.id).single();
+            let { data: profile, error: profileError } = await readProfile();
+            // Email confirmed but the page was closed before the account was finished. The sign-up
+            // screens do this step themselves.
+            if (profileError?.code === "PGRST116" && !["/login", "/onboarding"].includes(window.location.pathname)) {
+              const res = await fetch("/api/complete-signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+              if (res.ok) ({ data: profile, error: profileError } = await readProfile());
+            }
             if (!profile) {
               setState((s) => ({ ...s, isLoading: false }));
               return;
@@ -963,6 +998,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (event === "SIGNED_IN" && session?.user) boot();
       if (event === "SIGNED_OUT") {
         resyncRef.current = null;
+        listOnlyCompany = null;
         if (realtimeChannel) supabase.removeChannel(realtimeChannel);
         setState({ ...defaultState(), isLoading: false });
       }
@@ -970,6 +1006,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      clearInterval(projectListTimer);
       subscription.unsubscribe();
       if (realtimeChannel) supabase.removeChannel(realtimeChannel);
     };
