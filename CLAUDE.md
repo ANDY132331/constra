@@ -19,6 +19,7 @@ Stack: Next.js 16 (Turbopack, middleware lives in `proxy.ts`), React 19, Tailwin
 - Crew flows end to end, with `constra-offline` running: `node .claude/skills/field-testing/scripts/field-run.mjs <port>` (the `field-testing` skill).
 - Real offline sync against a mock database: `offline-sync.mjs` in the same skill. Run it after changing the offline queue, `bg()`, `public/sw.js` or uploads.
 - Who can see what, per role, plus cross-device sync: `roles.mjs` in the same skill (same production build and mock setup as `offline-sync.mjs`). Run it after changing RLS migrations, what `loadAllData` fetches, or any screen that shows pay, money or other people's details.
+- Sign-up, joining and the emailed code: `signup.mjs` in the same skill (same mock build). Run it after changing `lib/signup.ts`, the sign-up screens or `/api/join`, `/api/create-company`, `/api/complete-signup`.
 - Screen quality, with `constra-offline` running: `ui-sweep.mjs` (layout, tap targets, names, crashes; pass `w-marco` or `w-dev` for foreman/worker) and `a11y.mjs` (axe-core contrast and structure, dark and light) in the same skill. Run them after adding or restyling a screen.
 
 ## Shipping
@@ -44,6 +45,8 @@ Stack: Next.js 16 (Turbopack, middleware lives in `proxy.ts`), React 19, Tailwin
 - **`isPro` is hardcoded `true`** (free during launch) — not a bug, don't "fix" it.
 - **No fake social proof:** no invented testimonials, customer logos, user counts or ratings.
 - **Secrets:** keys live only in `.env.local` (never committed) or Vercel env vars. Never ask the owner to paste keys in chat. `.env.local` can't be `source`d (an `EMAIL_FROM` value contains `<>`); pull single values with `grep '^NAME=' .env.local | cut -d= -f2-`.
+- **Sign-up:** a self-made account is created unconfirmed; the company/profile only appears in `finishSignup()` after the emailed code. Never pass `email_confirm: true` for an address nobody has proved is theirs.
+- **Job money:** workers read projects from the `project_list` view, which has no budget columns. Never add money columns to it, and never send `budget`/`spent` for a project with `moneyHidden`.
 - **Android signing key:** always reuse the existing keystore in `Desktop\Constra-Signing-Key\`; never let PWABuilder generate a new one.
 - **Privacy:** if you add a new kind of data collection or a new third-party processor, update `app/privacy/page.tsx` and `ios/App/App/PrivacyInfo.xcprivacy` in the same change.
 - **No online card payment of invoices:** `onlinePaymentsEnabled()` in `lib/payments.ts` always returns false on purpose (the owner does not want it). Clients are told to pay the contractor directly. Do not re-enable it without being asked.

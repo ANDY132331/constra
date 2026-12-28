@@ -35,7 +35,7 @@ const runs = (u) => level(u) >= 2 || grants(u).some((g) => g === "/crew" || g ==
 const db = {
   companies: [{ id: CO, name: "Role Test Co", currency: "CAD", plan: "pro", invite_code: "CN-ROLE-TEST", custom_roles: [], created_at: now }],
   profiles: [...ALL, { ...person(8, "Olga Outsider", "Worker", 99.99), company_id: OTHER_CO }],
-  projects: [{ id: PROJ, company_id: CO, name: "Maple St Reno", client: "Rivera", status: "active", start_date: now, end_date: now, progress: 10, budget: 50000, spent: 0, address: "", color: "#3b82f6", worker_ids: ALL.map((p) => p.id), created_at: now }],
+  projects: [{ id: PROJ, company_id: CO, name: "Maple St Reno", client: "Rivera", status: "active", start_date: now, end_date: now, progress: 10, budget: 48123, spent: 0, address: "", color: "#3b82f6", worker_ids: ALL.map((p) => p.id), created_at: now }],
   clock_entries: [
     { id: id(21), company_id: CO, worker_id: U.w2.id, project_id: PROJ, clock_in: new Date(Date.now() - 9 * 3600e3).toISOString(), clock_out: new Date(Date.now() - 1 * 3600e3).toISOString(), clock_in_photo_url: "SECRET-SELFIE-W2.jpg", gps: { lat: 43.111111, lng: -79.222222, accuracy: 9 }, created_at: now },
     { id: id(22), company_id: CO, worker_id: U.w1.id, project_id: PROJ, clock_in: new Date(Date.now() - 8 * 3600e3).toISOString(), clock_out: new Date(Date.now() - 0.5 * 3600e3).toISOString(), gps: { lat: 43.5, lng: -79.5, accuracy: 9 }, created_at: now },
@@ -52,15 +52,17 @@ const forbiddenFor = (me) => {
   for (const p of ALL) if (p.id !== me.id && level(me) < 3) f.push(p.email, p.phone, String(p.hourly_rate));
   if (level(me) < 3) f.push("SECRET-CLIENT", "SECRET-BUDGET-LINE", "INV-SECRET", "EST-SECRET");
   if (level(me) < 2 && me.id !== U.w2.id) f.push("SECRET-SELFIE-W2", "43.111111", "SECRET-REASON-W2");
+  if (level(me) < 2) f.push("48123", "48,123");
   return f;
 };
 
 const leaks = [];
 const writes = [];
-// Mirrors migrations 017-019 (and 018's name-only list)
+// Mirrors migrations 017-019 and 023 (and 018's name-only list)
 function visible(table, me) {
   const rows = (db[table] ?? []).filter((r) => r.company_id === me.company_id);
   switch (table) {
+    case "projects": return level(me) >= 2 || grants(me).some((g) => ["/projects", "/budget", "/reports"].includes(g)) ? rows : [];
     case "profiles": return rows.filter((r) => r.id === me.id || sees(me, "/crew") || level(me) === 3);
     case "clock_entries": case "hours_adjustments": case "time_off_requests": case "crew_assignments":
       return rows.filter((r) => r.worker_id === me.id || runs(me));
@@ -72,6 +74,7 @@ function visible(table, me) {
     default: return rows;
   }
 }
+const projectList = (me) => (db.projects ?? []).filter((r) => r.company_id === me.company_id).map((r) => { const o = { ...r }; for (const k of ["budget", "spent", "committed", "forecast"]) delete o[k]; return o; });
 const directory = (me) => (db.profiles ?? []).filter((r) => r.company_id === me.company_id).map((r) => ({
   id: r.id, company_id: r.company_id, name: r.name, initials: r.initials, role: r.role, custom_role: r.custom_role, color: r.color, photo_url: null,
   clocked_in: (db.clock_entries ?? []).some((e) => e.worker_id === r.id && !e.clock_out),
@@ -101,7 +104,7 @@ const server = http.createServer((req, res) => {
     const filters = [...url.searchParams].filter(([k, v]) => v.startsWith("eq.") && !["select", "order", "limit"].includes(k));
     const match = (r) => filters.every(([k, v]) => String(r[k]) === v.slice(3));
     if (req.method === "GET") {
-      const found = (table === "crew_directory" ? directory(me) : visible(table, me)).filter(match);
+      const found = (table === "crew_directory" ? directory(me) : table === "project_list" ? projectList(me) : visible(table, me)).filter(match);
       const text = JSON.stringify(found);
       for (const bad of forbiddenFor(me)) if (text.includes(bad)) leaks.push(`${me.name} was sent ${JSON.stringify(bad)} in ${table}`);
       if ((req.headers.accept ?? "").includes("vnd.pgrst.object")) return found.length === 1 ? send(200, found[0]) : send(406, { code: "PGRST116", message: "no rows" });
